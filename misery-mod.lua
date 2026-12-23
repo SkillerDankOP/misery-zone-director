@@ -1,7 +1,7 @@
 return {
     id = "MiseryDirector",
     name = "Zone Director",
-    version = "1.0.0",
+    version = "1.0.1",
     entry = "Scripts/main.lua",
     requires = { "MiseryModHub" },
     hub = "1.13.0",

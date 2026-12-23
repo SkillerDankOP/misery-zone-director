@@ -1,5 +1,5 @@
-![](media/banner-3399d6d65a.png)
-![](media/badges-en-ec1c57158c.png)
+![](media/banner-2dc89191b9.png)
+![](media/badges-en-10d4471549.png)
 
 The Zone stops waiting for you: now and then something happens nearby, built from the game's own bandits, animals, loot and emissions.
 
@@ -43,6 +43,7 @@ The Zone stops waiting for you: now and then something happens nearby, built fro
 - [Dev Tools: Inspector, Lua Console and Teleport for Modders](https://steamcommunity.com/sharedfiles/filedetails/?id=3853765158)
 - [Quick Use Wheel: Food, Drinks and Meds on a Key](https://steamcommunity.com/sharedfiles/filedetails/?id=3853765178)
 - [Survival Tuning: Needs Drain, Stack Size and Weapon Sway Sliders](https://steamcommunity.com/sharedfiles/filedetails/?id=3853765196)
+- [Ambience: Horror Sounds for Night, Storms, Bunkers and Emissions](https://steamcommunity.com/sharedfiles/filedetails/?id=3861469394)
 
 ## Source and issues
 [github.com/SkillerDankOP/misery-zone-director](https://github.com/SkillerDankOP/misery-zone-director)

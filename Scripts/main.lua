@@ -101,8 +101,14 @@ end
 
 local function zoneKind(pawn, here, manager, now)
     if state.zone and now - state.zoneAt < PACE_SECONDS then return state.zone end
-    local door = doorOf(manager)
-    local kind = (door and Spawn.flat(door, here) <= BASE_RADIUS) and "base" or zoneUnder(pawn, here)
+    local zone = type(Hub.zone) == "function" and Hub.zone() or nil
+    local kind
+    if zone then
+        kind = zone.kind
+    else
+        local door = doorOf(manager)
+        kind = (door and Spawn.flat(door, here) <= BASE_RADIUS) and "base" or zoneUnder(pawn, here)
+    end
     state.zone, state.zoneAt = kind, now
     return kind
 end
