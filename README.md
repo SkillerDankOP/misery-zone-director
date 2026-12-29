@@ -1,5 +1,5 @@
-![](media/banner-2dc89191b9.png)
-![](media/badges-en-10d4471549.png)
+![](media/banner-01fcf11389.png)
+![](media/badges-en-a4863fe57f.png)
 
 The Zone stops waiting for you: now and then something happens nearby, built from the game's own bandits, animals, loot and emissions.
 

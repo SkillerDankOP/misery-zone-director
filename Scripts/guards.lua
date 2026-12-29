@@ -5,7 +5,7 @@ local Guards = {}
 local CM = Spawn.CM
 local GUARD = "/Game/Blueprints/AI/BP_NormalBanditUniform.BP_NormalBanditUniform_C"
 local POST_MIN, POST_MAX, LEASH, SIGHT, ORDER_SECONDS = 2 * CM, 7 * CM, 12 * CM, 20 * CM, 5
-local HOLD, GAIN, STALL_SECONDS, STALLS, SPAWN_TRIES = 15 * CM, 2 * CM, 8, 3, 3
+local HOLD, GAIN, STALL_SECONDS, STALLS, SPAWN_TRIES, CLEAR = 15 * CM, 2 * CM, 8, 3, 3, 20 * CM
 
 function Guards.new(spot, count, yaw, engage)
     return { spot = spot, yaw = yaw or 0, list = {}, pending = count, engaged = false, engage = engage, orderedAt = {}, chase = {}, alive = 0, rerouted = 0, misses = 0 }
@@ -45,9 +45,12 @@ local function chase(squad, index, guard, at, ctx)
     return false
 end
 
+-- WHY: the game has walkable ground only about 60 m around the player, so guards wait until the player comes near.
+-- Placing them without it put every bandit inside the stash.
 function Guards.spawnOne(squad, ctx)
     if squad.pending <= 0 or squad.engaged then return false end
-    local post = Spawn.reachablePoint(ctx.pawn, squad.spot, POST_MIN, POST_MAX) or squad.spot
+    local post = Spawn.postNear(ctx.pawn, squad.spot, POST_MIN, POST_MAX)
+    if not post or Spawn.flat(post, ctx.here) < CLEAR then return false end
     local guard = Spawn.ai(ctx.pawn, GUARD, post, squad.yaw)
     if not guard then
         squad.misses = squad.misses + 1

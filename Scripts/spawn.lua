@@ -7,6 +7,7 @@ local NAV = "/Script/NavigationSystem.Default__NavigationSystemV1"
 local AI_HELPER = "/Script/AIModule.Default__AIBlueprintHelperLibrary"
 local KISMET = "/Script/Engine.Default__KismetSystemLibrary"
 local LIFT, POINT_TRIES = 100, 12
+local SAME_FLOOR = { X = 60, Y = 60, Z = 150 }
 local BEHAVIOUR = { still = 1, roam = 3, melee = 7, range = 8, search = 9 }
 Spawn.BEHAVIOUR = BEHAVIOUR
 Spawn.CM = 100
@@ -20,9 +21,10 @@ local function static(path)
 end
 
 function Spawn.class(path)
-    if valid(classes[path]) then return classes[path] end
-    -- WHY: a StaticFindObject miss scans every object (16 ms here) and GC unloads unreferenced classes,
-    -- so LoadAsset goes first and costs about 8 ms only when the class really is cold.
+    -- WHY: GC unloads these classes, and IsValid is then true for whatever reuses the memory, so the name must match.
+    -- LoadAsset goes first (8 ms when cold): a StaticFindObject miss scans every object (16 ms).
+    local kept = classes[path]
+    if valid(kept) and (try(function() return kept:GetFullName() end) or ""):sub(-#path) == path then return kept end
     local ok, loaded = false, nil
     if type(LoadAsset) == "function" then ok, loaded = pcall(LoadAsset, path) end
     local class = ok and valid(loaded) and loaded or StaticFindObject(path)
@@ -78,6 +80,21 @@ function Spawn.project(context, point)
     local ok, found = pcall(function() return nav:K2_ProjectPointToNavigation(context, point, projected, nil, nil, { X = 500, Y = 500, Z = 1000 }) end)
     if ok and found and type(projected.X) == "number" then return { X = projected.X, Y = projected.Y, Z = projected.Z } end
     return point
+end
+
+function Spawn.postNear(context, spot, minimum, maximum)
+    local nav, started, post = static(NAV), os.clock(), nil
+    for _ = 1, nav and POINT_TRIES or 0 do
+        local angle, away = math.random() * 2 * math.pi, minimum + math.random() * (maximum - minimum)
+        local point, projected = { X = spot.X + math.cos(angle) * away, Y = spot.Y + math.sin(angle) * away, Z = spot.Z }, {}
+        local ok, found = pcall(function() return nav:K2_ProjectPointToNavigation(context, point, projected, nil, nil, SAME_FLOOR) end)
+        if ok and found and type(projected.X) == "number" then
+            post = { X = projected.X, Y = projected.Y, Z = projected.Z }
+            break
+        end
+    end
+    Spawn.cost.nav = Spawn.cost.nav + (os.clock() - started) * 1000
+    return post
 end
 
 local function worldOf(actor)
