@@ -21,8 +21,6 @@ local function static(path)
 end
 
 function Spawn.class(path)
-    -- WHY: GC unloads these classes, and IsValid is then true for whatever reuses the memory, so the name must match.
-    -- LoadAsset goes first (8 ms when cold): a StaticFindObject miss scans every object (16 ms).
     local kept = classes[path]
     if valid(kept) and (try(function() return kept:GetFullName() end) or ""):sub(-#path) == path then return kept end
     local ok, loaded = false, nil

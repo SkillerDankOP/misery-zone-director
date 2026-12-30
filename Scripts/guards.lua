@@ -11,8 +11,6 @@ function Guards.new(spot, count, yaw, engage)
     return { spot = spot, yaw = yaw or 0, list = {}, pending = count, engaged = false, engage = engage, orderedAt = {}, chase = {}, alive = 0, rerouted = 0, misses = 0 }
 end
 
--- WHY: guards that lose the path wander off (behaviour 10) and would stall a marked event, so a guard
--- that stops closing gets a search order at the player's navmesh point; after STALLS tries it counts as lost.
 local function chase(squad, index, guard, at, ctx)
     local away = Spawn.flat(at, ctx.here)
     local track = squad.chase[index]
@@ -45,8 +43,6 @@ local function chase(squad, index, guard, at, ctx)
     return false
 end
 
--- WHY: the game has walkable ground only about 60 m around the player, so guards wait until the player comes near.
--- Placing them without it put every bandit inside the stash.
 function Guards.spawnOne(squad, ctx)
     if squad.pending <= 0 or squad.engaged then return false end
     local post = Spawn.postNear(ctx.pawn, squad.spot, POST_MIN, POST_MAX)
